@@ -1,0 +1,16 @@
+{
+  "rows_in": 26811,
+  "duplicates_removed": 525,
+  "payment_missing_set_to_Unknown": 525,
+  "unparseable_dates_dropped": 0,
+  "bad_prices_dropped": 0,
+  "missing_quantity_dropped": 129,
+  "quantity_outliers_dropped": 6,
+  "returns_flagged": 315,
+  "customer_missing_set_to_GUEST": 915,
+  "rows_out": 26151,
+  "customer_rows_in": 3215,
+  "customer_duplicates_removed": 15,
+  "customer_rows_out": 3200,
+  "exact_duplicates_found_in_audit": 525
+}

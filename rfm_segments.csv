@@ -1,0 +1,8 @@
+segment,customers,revenue,median_recency_days,avg_orders,pct_customers,pct_revenue,recommended_action
+Champions,374,165924524.0,13.0,24.67379679144385,17.274826789838336,61.149859920812204,"Reward and retain: early access, loyalty perks; do not discount."
+Loyal,262,32193818.0,72.0,7.927480916030534,12.10161662817552,11.864716640778928,"Cross-sell higher-margin categories (accessories, appliances)."
+Potential Loyalists,171,8348896.0,22.0,2.508771929824561,7.8983833718244805,3.076903935511241,Nudge second/third purchase with a bundle offer.
+New,230,4726708.0,23.0,1.1347826086956523,10.623556581986143,1.7419819874642668,Welcome journey: onboarding SMS and first-repeat incentive.
+Needs Attention,262,8037454.0,93.0,1.7557251908396947,12.10161662817552,2.9621250335482157,Light-touch reminders; test one promotion.
+At Risk (high value),230,33915997.0,244.0,8.4,10.623556581986143,12.499408861493476,Personal win-back call or SMS by branch manager - highest ROI target.
+Hibernating / Lost,636,18193411.0,284.0,1.6147798742138364,29.376443418013857,6.7050036203916665,Low-cost reactivation only (SMS); do not spend heavily.

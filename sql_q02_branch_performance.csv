@@ -1,0 +1,9 @@
+branch_name,region,revenue_kes,share_pct,margin_pct,orders
+Nairobi CBD,Nairobi,72997457.0,26.2,19.6,4115
+Westlands,Nairobi,47683012.0,17.1,19.7,2734
+Mombasa,Coast,39170598.0,14.1,19.0,2140
+Thika,Central,27274581.0,9.8,20.0,1620
+Kisumu,Western,26949146.0,9.7,19.6,1495
+Nakuru,Rift Valley,25570478.0,9.2,19.1,1438
+Nyeri,Central,19836557.0,7.1,19.3,1131
+Eldoret,Rift Valley,19209703.0,6.9,19.9,1133

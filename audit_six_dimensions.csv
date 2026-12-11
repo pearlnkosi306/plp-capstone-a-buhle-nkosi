@@ -1,0 +1,13 @@
+dimension,check,failing_rows,failure_pct
+Completeness,customer_id missing,940,3.51
+Completeness,payment_method missing,538,2.01
+Completeness,quantity missing,134,0.5
+Validity,order_date not in ISO format YYYY-MM-DD,3662,13.66
+Validity,unit_price stored as text (contains 'KES'),2144,8.0
+Validity,payment_method not in allowed list,1239,4.62
+Accuracy,quantity > 20 (impossible bulk),6,0.02
+Accuracy,unit_price outside 70%-130% of list price,0,0.0
+Consistency,branch name not in standard form,2612,9.74
+Consistency,negative quantity (returns mixed with sales),322,1.2
+Uniqueness,exact duplicate rows,525,1.96
+Timeliness,order_date after 2026-12-01 (future-dated),0,0.0

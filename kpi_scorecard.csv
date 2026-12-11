@@ -1,0 +1,10 @@
+kpi,value,definition
+Net revenue (KES),"278,691,531.4","Sum of quantity x unit price, returns netted off"
+Gross profit (KES),"54,365,029.4",Net revenue minus quantity x unit cost
+Gross margin %,19.5,Gross profit / net revenue
+Orders,"15,806.0",Distinct order_id
+Average order value (KES),"17,956.6","Mean order total, sale orders only (returns excluded)"
+Identified customers,"2,167.0",Distinct customer_id excluding GUEST (missing ID)
+Repeat rate %,70.0,Identified customers with 2+ distinct orders / identified customers
+Return rate % (value),1.1,Value of returned lines / value of sold lines
+Promo share of revenue %,15.7,Revenue on discounted lines / net revenue
