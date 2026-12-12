@@ -1,7 +1,4 @@
 # Career Pack: Buhle Pearl Nkosi
- 
-> Your contact details and links are filled in. Check the few remaining items marked **[ADD]**. Everything below about the project is accurate to what is in the repository; do not add claims you cannot defend in an interview (for example, do not describe the data as real company data, it is synthetic).
- 
 ## 1. CV: project entry (paste under "Projects")
 **Retail Performance Analytics: Duka Electronics (capstone)** | Python, pandas, SQL (SQLite), SciPy, Excel, Looker Studio | https://github.com/pearlnkosi306/plp-capstone-a-buhle-nkosi
 - Cleaned and audited 26,811 raw order lines across six data-quality dimensions; built a reusable cleaning function with a logged audit trail (525 duplicates, 6 impossible quantities and 3 date formats resolved; 315 returns flagged, not deleted).
