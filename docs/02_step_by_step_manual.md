@@ -4,7 +4,7 @@ This manual follows the week's schedule and shows **which programme skill (Weeks
 
 ## Quick start (reviewer or you, on a new computer)
 ```bash
-git clone https://github.com/<your-username>/plp-capstone-a-buhle-nkosi.git
+git clone https://github.com/<pearlnkosi306>/plp-capstone-a-buhle-nkosi.git
 cd plp-capstone-a-buhle-nkosi
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
