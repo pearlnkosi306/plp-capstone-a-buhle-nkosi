@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duka Electronics Dashboard</title>
+<style>
+:root{--bg:#fff;--card:#f4f6f8;--ink:#191919;--ink2:#666;--grid:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--card:#242424;--ink:#efefef;--ink2:#9c9c9c;--grid:#383838;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root[data-theme="dark"]{--bg:#191919;--card:#242424;--ink:#efefef;--ink2:#9c9c9c;--grid:#383838;--s1:#338ced;--s2:#e76624;--s3:#00a888}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--ink2);font-size:12.5px;margin-bottom:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+label{display:flex;flex-direction:column;font-size:11.5px;color:var(--ink2);gap:3px}
+select,button{background:var(--card);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:6px 8px;font:inherit}
+button{cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:10px 12px}
+.tile .l{font-size:11.5px;color:var(--ink2)}.tile .v{font-size:22px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:10px 12px}
+.card.wide{grid-column:1/-1}.card h2{font-size:13px;margin:0 0 6px}
+svg{width:100%;height:auto;display:block}
+text{fill:var(--ink2);font-size:11px}.t1{fill:var(--ink)}
+.gl{stroke:var(--grid);stroke-width:1}
+#tip{position:fixed;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:5px 8px;font-size:12px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.note{font-size:11.5px;color:var(--ink2);margin-top:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Duka Electronics: Retail Performance Dashboard</h1>
+<div class="sub">Jan 2025 to Nov 2026 &middot; synthetic data &middot; __AUTHOR__ &middot; all figures in KES, returns netted off</div>
+<div class="filters">
+<label>Branch<select id="fb"></select></label>
+<label>Category<select id="fc"></select></label>
+<label>From<select id="f0"></select></label>
+<label>To<select id="f1"></select></label>
+<button id="reset">Reset filters</button>
+<button id="theme">Toggle theme</button>
+</div>
+<div class="tiles" id="tiles"></div>
+<div class="grid">
+<div class="card wide"><h2>Monthly net revenue</h2><svg id="trend" viewBox="0 0 1040 250"></svg></div>
+<div class="card"><h2>Revenue by branch</h2><svg id="br" viewBox="0 0 500 280"></svg></div>
+<div class="card"><h2>Revenue and gross margin by category</h2><svg id="cat" viewBox="0 0 500 280"></svg></div>
+<div class="card wide"><h2>Customers: share of customer revenue by RFM segment (whole period, not filtered)</h2><svg id="seg" viewBox="0 0 1040 230"></svg></div>
+</div>
+<div class="note">Hover a bar or point for exact values. Orders are shown only when the category filter is "All" (an order can span categories). Margin = gross profit / net revenue. Net revenue / order divides net revenue (after returns) by all orders, so it is slightly lower than the scorecard's average order value, which uses sale orders only.</div>
+</main>
+<div id="tip"></div>
+<script>
+const D=__DATA__; // mc rows: [month,branch,category,revenue,gross_profit,units,lines]; mo: [month,branch,orders]
+const months=[...new Set(D.mc.map(r=>r[0]))].sort();
+const branches=[...new Set(D.mc.map(r=>r[1]))].sort();
+const cats=[...new Set(D.mc.map(r=>r[2]))].sort();
+const $=id=>document.getElementById(id);
+const fill=(id,arr,all)=>{$(id).innerHTML=(all?'<option value="">All</option>':'')+arr.map(a=>`<option>${a}</option>`).join('')};
+fill('fb',branches,1);fill('fc',cats,1);fill('f0',months);fill('f1',months);
+$('f0').value=months[0];$('f1').value=months[months.length-1];
+const fmtM=v=>'KES '+(v/1e6).toFixed(1)+'M', fmt=v=>Math.round(v).toLocaleString('en-US');
+const cs=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip=$('tip');
+function showTip(e,html){tip.style.display='block';tip.innerHTML=html;tip.style.left=Math.min(e.clientX+12,innerWidth-190)+'px';tip.style.top=(e.clientY+12)+'px'}
+function hideTip(){tip.style.display='none'}
+function sel(){let a=$('f0').value,b=$('f1').value;if(a>b)[a,b]=[b,a];return{b:$('fb').value,c:$('fc').value,a,z:b}}
+const keep=(r,f)=>r[0]>=f.a&&r[0]<=f.z&&(!f.b||r[1]===f.b)&&(!f.c||r[2]===f.c);
+function bars(svg,items,{w=500,h=280,L=110,R=80,fmtv,color}){
+  const max=Math.max(1,...items.map(i=>i.v)),bh=Math.min(28,(h-20)/items.length-6);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);let s='';
+  items.forEach((i,k)=>{const y=10+k*(bh+8),bw=(w-L-R)*i.v/max;
+    s+=`<text x="${L-8}" y="${y+bh/2+4}" text-anchor="end" class="t1">${i.n}</text>`+
+    `<rect x="${L}" y="${y}" width="${Math.max(bw,1)}" height="${bh}" rx="4" fill="${color(i)}" data-t="${i.t}" class="hb"/>`+
+    `<text x="${L+bw+6}" y="${y+bh/2+4}">${fmtv(i)}</text>`});
+  svg.innerHTML=s;svg.querySelectorAll('.hb').forEach(el=>{el.onmousemove=e=>showTip(e,el.dataset.t);el.onmouseleave=hideTip});
+}
+function render(){
+  const f=sel(),rows=D.mc.filter(r=>keep(r,f));
+  const rev=rows.reduce((s,r)=>s+r[3],0),gp=rows.reduce((s,r)=>s+r[4],0),lines=rows.reduce((s,r)=>s+r[6],0);
+  const ords=f.c?null:D.mo.filter(r=>r[0]>=f.a&&r[0]<=f.z&&(!f.b||r[1]===f.b)).reduce((s,r)=>s+r[2],0);
+  $('tiles').innerHTML=[['Net revenue',fmtM(rev)],['Gross profit',fmtM(gp)],['Gross margin',rev?(100*gp/rev).toFixed(1)+'%':'n/a'],
+    ['Orders',ords==null?'n/a (category set)':fmt(ords)],['Net revenue / order',ords?'KES '+fmt(rev/ords):'n/a'],['Order lines',fmt(lines)]]
+    .map(([l,v])=>`<div class="tile"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  // trend
+  const ms=months.filter(m=>m>=f.a&&m<=f.z),by={};rows.forEach(r=>by[r[0]]=(by[r[0]]||0)+r[3]);
+  const vals=ms.map(m=>by[m]||0),mx=Math.max(1,...vals),W=1040,H=250,L=56,B=28,T=10;
+  const X=i=>L+(ms.length>1?i*(W-L-14)/(ms.length-1):0),Y=v=>T+(H-T-B)*(1-v/mx);
+  let s='';for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);s+=`<line class="gl" x1="${L}" x2="${W-10}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${(v/1e6).toFixed(mx<6e6?1:0)}M</text>`}
+  ms.forEach((m,i)=>{if(i%Math.ceil(ms.length/12)===0||i===ms.length-1&&ms.length<13)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i===ms.length-1?'end':i===0?'start':'middle'}">${m}</text>`});
+  s+=`<polyline fill="none" stroke="${cs('--s1')}" stroke-width="2" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  vals.forEach((v,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="9" fill="transparent" class="pt" data-t="<b>${ms[i]}</b><br>${fmtM(v)}"/><circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${cs('--s1')}" pointer-events="none"/>`});
+  $('trend').innerHTML=s;$('trend').querySelectorAll('.pt').forEach(el=>{el.onmousemove=e=>showTip(e,el.dataset.t);el.onmouseleave=hideTip});
+  // branch
+  const bb={};rows.forEach(r=>bb[r[1]]=(bb[r[1]]||0)+r[3]);
+  const bl=Object.entries(bb).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({n,v,t:`<b>${n}</b><br>${fmtM(v)} (${(100*v/rev).toFixed(1)}% of selection)`}));
+  bars($('br'),bl,{L:100,color:()=>cs('--s1'),fmtv:i=>(100*i.v/rev).toFixed(0)+'%'});
+  // category
+  const cc={},cg={};rows.forEach(r=>{cc[r[2]]=(cc[r[2]]||0)+r[3];cg[r[2]]=(cg[r[2]]||0)+r[4]});
+  const cl=Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({n,v,m:100*cg[n]/v,t:`<b>${n}</b><br>${fmtM(v)}<br>Margin ${(100*cg[n]/v).toFixed(1)}%`}));
+  bars($('cat'),cl,{L:120,R:175,color:i=>i.m>=30?cs('--s2'):cs('--s1'),fmtv:i=>fmtM(i.v)+' | '+i.m.toFixed(0)+'% margin'});
+  // segments (static)
+  const so=D.seg;$('seg').innerHTML=so.map((r,k)=>{const bw=(1040-300)*r[2]/65,y=8+k*30;
+    return `<text x="190" y="${y+16}" text-anchor="end" class="t1">${r[0]} (${r[1]})</text><rect x="200" y="${y}" width="${bw}" height="22" rx="4" fill="${r[0].startsWith('At Risk')?cs('--s2'):cs('--s1')}" class="hb" data-t="<b>${r[0]}</b><br>${r[1]} customers<br>${r[2]}% of customer revenue"/><text x="${206+bw}" y="${y+16}">${r[2]}%</text>`}).join('');
+  $('seg').querySelectorAll('.hb').forEach(el=>{el.onmousemove=e=>showTip(e,el.dataset.t);el.onmouseleave=hideTip});
+}
+['fb','fc','f0','f1'].forEach(id=>$(id).onchange=render);
+$('reset').onclick=()=>{$('fb').value='';$('fc').value='';$('f0').value=months[0];$('f1').value=months[months.length-1];render()};
+$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';render()};
+render();
+</script>
+</body>
+</html>
